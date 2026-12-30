@@ -1,0 +1,937 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ekspedisi Gaya</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rowdies:wght@400;700&family=Figtree:wght@500;700;800&family=DM+Mono:wght@500&display=swap">
+<style>
+/* Layout: one column. Mountain map on top (climber rises with each correct answer), stamina HUD, then the question card. */
+:root {
+  --bg: #e4edf1;
+  --contour: rgba(19, 41, 58, .07);
+  --surface: #fbfdfe;
+  --ink: #13293a;
+  --muted: #566b7b;
+  --line: #c5d5de;
+  --line-d: #a6bbc8;
+  --accent: #1b7f6b;
+  --accent-d: #0f5646;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcf1ec;
+  --flag: #e5484d;
+  --flag-d: #a92b30;
+  --sun: #f4b63f;
+  --good: #0c8a52;
+  --good-bg: #def4e9;
+  --bad: #d3304a;
+  --bad-bg: #fde3e7;
+  --sky-a: #8fc3e6;
+  --sky-b: #e9f4f7;
+  --far: #9bb7c9;
+  --mid: #6f8798;
+  --mid-d: #586f80;
+  --snow: #ffffff;
+  --pine: #2d7a5f;
+  --ground: #4f6a55;
+  --cloud: #ffffff;
+  --trail: #fff3c9;
+  --trail-o: #3a2f22;
+  --fog: #dfe9ee;
+  --font-display: "Rowdies", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+  --font-body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a1420; --contour: rgba(232, 241, 246, .05); --surface: #12202e; --ink: #e8f1f6; --muted: #9db3c2;
+    --line: #223648; --line-d: #2f4a60; --accent: #4fcfae; --accent-d: #2a8a72; --accent-ink: #06241c; --accent-soft: #12372f;
+    --flag: #ff6b70; --flag-d: #b8393d; --sun: #f7c75a; --good: #3ddc97; --good-bg: #10382b; --bad: #ff7088; --bad-bg: #3a1a24;
+    --sky-a: #0a1a38; --sky-b: #27456f; --far: #274560; --mid: #3a5368; --mid-d: #2c4254; --snow: #dbe8f2;
+    --pine: #1f5c48; --ground: #26382f; --cloud: #5d7894; --trail: #ffe9a8; --trail-o: #0b121a; --fog: #9fb4c4;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a1420; --contour: rgba(232, 241, 246, .05); --surface: #12202e; --ink: #e8f1f6; --muted: #9db3c2;
+  --line: #223648; --line-d: #2f4a60; --accent: #4fcfae; --accent-d: #2a8a72; --accent-ink: #06241c; --accent-soft: #12372f;
+  --flag: #ff6b70; --flag-d: #b8393d; --sun: #f7c75a; --good: #3ddc97; --good-bg: #10382b; --bad: #ff7088; --bad-bg: #3a1a24;
+  --sky-a: #0a1a38; --sky-b: #27456f; --far: #274560; --mid: #3a5368; --mid-d: #2c4254; --snow: #dbe8f2;
+  --pine: #1f5c48; --ground: #26382f; --cloud: #5d7894; --trail: #ffe9a8; --trail-o: #0b121a; --fog: #9fb4c4;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  background-image: repeating-radial-gradient(circle at 92% -12%, transparent 0 30px, var(--contour) 30px 32px);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  padding-block: 18px 44px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  min-height: 100%;
+}
+.wrap { max-width: 660px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 1.7rem; line-height: 1; margin: 0; letter-spacing: .01em; }
+.brand span { color: var(--flag); }
+.chip-btn { border: 2px solid var(--line-d); background: var(--surface); border-radius: 999px; padding: 5px 14px; font-size: .85rem; font-weight: 800; color: var(--muted); }
+.chip-btn[aria-pressed="true"] { color: var(--ink); border-color: var(--accent); }
+
+/* mountain */
+.mount-box { background: var(--surface); border: 2px solid var(--line); border-radius: 18px; overflow: hidden; }
+.mount { display: block; width: 100%; height: auto; }
+.mount .far { fill: var(--far); }
+.mount .mid { fill: var(--mid); }
+.mount .mid-d { fill: var(--mid-d); }
+.mount .snow { fill: var(--snow); }
+.mount .pine { fill: var(--pine); }
+.mount .gr { fill: var(--ground); }
+.mount .sun { fill: var(--sun); }
+.mount .cloud { fill: var(--cloud); opacity: .9; animation: drift 34s ease-in-out infinite alternate; }
+.mount .cloud.c2 { animation-duration: 46s; animation-delay: -12s; }
+.mount .trail-o { fill: none; stroke: var(--trail-o); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; opacity: .4; }
+.mount .trail { fill: none; stroke: var(--trail); stroke-width: 2.6; stroke-dasharray: 1 6; stroke-linecap: round; }
+.mount .stop { fill: var(--surface); stroke: var(--ink); stroke-width: 1.6; transition: fill .4s; }
+.mount .stop.on { fill: var(--accent); }
+.mount .pole { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.mount .flagc { fill: var(--flag); }
+.mount .tent { fill: var(--flag); }
+.mount .fog { fill: var(--fog); opacity: 0; pointer-events: none; }
+.mount.storm .fog { animation: fogflash 1s; }
+.climber { transition: transform 1s cubic-bezier(.3, .9, .3, 1.1); }
+.climber .jacket { fill: var(--flag); }
+.climber .head { fill: #f0c8a4; }
+.climber .pack { fill: var(--sun); }
+.climber .legs { fill: var(--ink); }
+.mount.storm .climber .fig { animation: wobble .6s; }
+.mount-cap { display: flex; justify-content: space-between; gap: 8px; padding: 8px 14px 10px; font-size: .72rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; color: var(--muted); }
+.mount-cap b { color: var(--ink); text-align: center; }
+
+/* HUD */
+.hud { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.hud-cell { background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 8px 10px; min-width: 0; }
+.hud-label { display: block; font-size: .68rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.hud-val { font-family: var(--font-mono); font-weight: 500; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.stam { display: flex; gap: 4px; padding-top: 7px; }
+.pip { flex: 1; height: 14px; border-radius: 4px; background: var(--accent); transition: background .3s; }
+.pip.lost { background: transparent; border: 2px solid var(--line-d); }
+.pip.hit { animation: wobble .5s; }
+.whoami { font-size: .85rem; font-weight: 800; color: var(--muted); margin: 0; }
+.whoami b { color: var(--ink); }
+
+/* cards */
+.card { background: var(--surface); border: 2px solid var(--line); border-radius: 18px; padding: 20px; }
+.card h2 { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; line-height: 1.2; margin: 0 0 8px; text-wrap: balance; }
+.lead { color: var(--muted); margin: 0 0 16px; max-width: 62ch; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: 12px; padding: 12px 22px; font-family: var(--font-display); font-weight: 700; font-size: 1.05rem;
+  background: var(--accent); color: var(--accent-ink); box-shadow: 0 4px 0 var(--accent-d);
+  transition: transform .08s, box-shadow .08s, opacity .2s;
+}
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--accent-d); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.flag { background: var(--flag); color: #fff; box-shadow: 0 4px 0 var(--flag-d); }
+.btn.flag:active:not(:disabled) { box-shadow: 0 1px 0 var(--flag-d); }
+.btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line-d); box-shadow: none; font-family: var(--font-body); font-weight: 800; font-size: .95rem; padding: 9px 16px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+/* group picker */
+.groups { display: grid; gap: 10px; grid-template-columns: 1fr; margin: 0 0 16px; }
+@media (min-width: 520px) { .groups { grid-template-columns: 1fr 1fr; } }
+.gcard { text-align: left; background: var(--surface); border: 2px solid var(--line-d); border-radius: 14px; padding: 12px 14px; min-width: 0; transition: border-color .15s, background .15s; }
+.gcard:hover { border-color: var(--accent); }
+.gcard[aria-checked="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.gn { display: block; font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.gm { display: block; font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; line-height: 1.25; }
+.gi { display: block; font-size: .88rem; color: var(--muted); }
+.gb { display: block; font-family: var(--font-mono); font-size: .78rem; margin-top: 6px; color: var(--accent); }
+.opts-row { display: grid; gap: 12px; margin-bottom: 16px; }
+.field { display: grid; gap: 4px; }
+.field label { font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.field input[type="text"] { font: inherit; font-weight: 700; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--line-d); background: var(--bg); color: var(--ink); width: 100%; }
+.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 700; }
+.check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); flex: none; }
+.check small { display: block; font-weight: 500; color: var(--muted); }
+
+/* play */
+.meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.qnum { font-family: var(--font-mono); font-size: .85rem; color: var(--muted); }
+.topic { font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: var(--bg); border: 2px solid var(--line); border-radius: 999px; padding: 2px 10px; }
+.time { margin-left: auto; font-family: var(--font-mono); font-size: 1.25rem; font-weight: 500; font-variant-numeric: tabular-nums; min-width: 4.6ch; text-align: center; padding: 1px 14px; border-radius: 999px; background: var(--accent-soft); border: 2px solid var(--accent); }
+.time.warn { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); animation: tick .5s ease-in-out infinite alternate; }
+.bar { height: 14px; background: var(--bg); border-radius: 6px; overflow: hidden; margin-bottom: 16px; border: 2px solid var(--line); }
+.bar i { display: block; height: 100%; width: 100%; background: var(--accent); border-radius: 4px; }
+.bar.warn i { background: var(--bad); }
+.qtext { font-size: 1.12rem; font-weight: 800; line-height: 1.4; margin: 0 0 14px; max-width: 62ch; text-wrap: pretty; }
+
+.scene { background: var(--bg); border: 2px solid var(--line); border-radius: 14px; padding: 6px; margin-bottom: 14px; }
+.scene svg { display: block; width: 100%; height: auto; max-height: 170px; }
+.scene .box { fill: var(--surface); stroke: var(--ink); stroke-width: 3; }
+.scene .ground-s { fill: var(--ground); }
+.scene .lbl { font-family: var(--font-mono); font-weight: 500; font-size: 15px; fill: var(--ink); }
+.scene .boxlbl { font-family: var(--font-body); font-weight: 800; font-size: 13px; fill: var(--muted); }
+.arr-r { stroke: var(--flag); fill: var(--flag); }
+.arr-l { stroke: var(--accent); fill: var(--accent); }
+.scene line { stroke-width: 5; stroke-linecap: round; }
+.scene polygon { stroke: none; }
+.scene .zero { font-family: var(--font-display); font-weight: 700; font-size: 17px; fill: var(--good); }
+
+.answers { display: grid; gap: 10px; grid-template-columns: 1fr; }
+@media (min-width: 560px) { .answers.two { grid-template-columns: 1fr 1fr; } }
+.opt { display: flex; gap: 12px; align-items: center; text-align: left; min-width: 0; background: var(--surface); border: 2px solid var(--line-d); border-radius: 12px; padding: 12px 14px; box-shadow: 0 3px 0 var(--line); font-weight: 700; transition: transform .08s, box-shadow .08s, background .2s; }
+.opt:hover:not(:disabled) { border-color: var(--accent); }
+.opt:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 var(--line); }
+.opt .k { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--bg); font-family: var(--font-mono); font-size: .85rem; }
+.opt:disabled { cursor: default; }
+.opt.gone { opacity: .35; text-decoration: line-through; }
+.opt.right { background: var(--good-bg); border-color: var(--good); box-shadow: 0 3px 0 var(--good); }
+.opt.wrong { background: var(--bad-bg); border-color: var(--bad); box-shadow: 0 3px 0 var(--bad); animation: wobble .5s; }
+.opt.dim { opacity: .6; }
+
+.slider-box { display: grid; gap: 10px; }
+.slider-row { display: flex; align-items: center; gap: 12px; }
+.slider-row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); height: 28px; }
+.readout { font-family: var(--font-mono); font-size: .95rem; background: var(--bg); border: 2px solid var(--line); border-radius: 10px; padding: 8px 12px; font-variant-numeric: tabular-nums; }
+.readout em { font-style: normal; color: var(--flag); font-weight: 500; }
+
+.tools { display: flex; align-items: center; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+.hint-text { margin: 10px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 2px dashed var(--line-d); font-weight: 700; }
+.fb { margin-top: 16px; border-radius: 14px; padding: 14px 16px; border: 2px solid; }
+.fb.ok { background: var(--good-bg); border-color: var(--good); }
+.fb.no { background: var(--bad-bg); border-color: var(--bad); }
+.fb h3 { margin: 0 0 4px; font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.fb h3 .pts { font-family: var(--font-mono); font-size: .95rem; font-weight: 500; }
+.fb p { margin: 0 0 12px; max-width: 62ch; }
+
+/* end */
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 14px 0; }
+.stat { background: var(--bg); border: 2px solid var(--line); border-radius: 14px; padding: 10px 12px; }
+.stat b { display: block; font-family: var(--font-mono); font-weight: 500; font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+.stat span { font-size: .7rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.rank { display: inline-block; font-family: var(--font-display); font-weight: 700; font-size: .95rem; background: var(--flag); color: #fff; border-radius: 999px; padding: 3px 14px; margin-bottom: 10px; }
+.review { margin: 0 0 18px; }
+.review h3 { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { border: 2px solid var(--bad); background: var(--bad-bg); border-radius: 999px; padding: 2px 12px; font-weight: 800; font-size: .85rem; }
+.tag.good { border-color: var(--good); background: var(--good-bg); }
+
+@keyframes tick { from { transform: scale(1); } to { transform: scale(1.1); } }
+@keyframes drift { from { transform: translateX(-30px); } to { transform: translateX(60px); } }
+@keyframes fogflash { 0% { opacity: 0; } 25% { opacity: .75; } 100% { opacity: 0; } }
+@keyframes wobble { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-6px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+@media (max-width: 480px) {
+  .hud { grid-template-columns: 1fr 1fr; }
+  .stats { grid-template-columns: 1fr 1fr; }
+  .card { padding: 16px; }
+  .mount-cap { font-size: .66rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <h1 class="brand">Ekspedisi <span>Gaya</span></h1>
+    <div class="row" style="gap:8px">
+      <button class="chip-btn" id="music" type="button" aria-pressed="true">Musik: nyala</button>
+      <button class="chip-btn" id="sound" type="button" aria-pressed="true">Efek: nyala</button>
+    </div>
+  </header>
+
+  <div class="mount-box">
+    <svg class="mount" id="mount" viewBox="0 0 400 300" role="img" aria-label="Jalur pendakian dengan 10 pos menuju puncak">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sky-a)"/><stop offset="1" stop-color="var(--sky-b)"/></linearGradient>
+      </defs>
+      <rect width="400" height="300" fill="url(#sky)"/>
+      <circle class="sun" cx="352" cy="46" r="15"/>
+      <polygon class="far" points="0,300 0,192 38,152 78,186 118,142 165,192 215,204 262,176 310,150 356,184 400,166 400,300"/>
+      <g class="cloud c1"><ellipse cx="70" cy="62" rx="28" ry="8"/><ellipse cx="94" cy="56" rx="18" ry="8"/></g>
+      <g class="cloud c2"><ellipse cx="300" cy="92" rx="26" ry="7"/><ellipse cx="320" cy="87" rx="16" ry="7"/></g>
+      <polygon class="mid" points="-10,300 90,190 150,150 205,85 250,38 300,90 340,140 410,300"/>
+      <polygon class="mid-d" points="250,38 300,90 340,140 410,300 300,300 285,210 255,130"/>
+      <polygon class="snow" points="205,85 250,38 300,90 282,84 266,98 248,82 230,100"/>
+      <rect class="gr" x="0" y="291" width="400" height="9"/>
+      <g id="trees"></g>
+      <polygon class="tent" points="24,284 34,268 44,284"/>
+      <polyline class="trail-o" id="trailO" points=""/>
+      <polyline class="trail" id="trail" points=""/>
+      <g id="stops"></g>
+      <line class="pole" x1="250" y1="42" x2="250" y2="14"/>
+      <polygon class="flagc" points="250,14 272,21 250,28"/>
+      <g class="climber" id="climber">
+        <g class="fig">
+          <rect class="legs" x="-3.2" y="-9" width="6.4" height="9" rx="2.4"/>
+          <rect class="pack" x="-7.4" y="-17" width="4.6" height="9" rx="2"/>
+          <rect class="jacket" x="-4" y="-18" width="8" height="10" rx="3"/>
+          <circle class="head" cx="0" cy="-22" r="3.8"/>
+        </g>
+      </g>
+      <rect class="fog" width="400" height="300"/>
+    </svg>
+    <div class="mount-cap"><span>Basecamp</span><b id="mname">Pilih jalurmu</b><span id="msummit">Puncak</span></div>
+  </div>
+
+  <section id="hud" hidden>
+    <p class="whoami" id="whoami"></p>
+    <div class="hud" aria-label="Status pendakian">
+      <div class="hud-cell"><span class="hud-label">Stamina</span><div class="stam" id="stam"></div></div>
+      <div class="hud-cell"><span class="hud-label">Pos</span><span class="hud-val" id="pos">0/10</span></div>
+      <div class="hud-cell"><span class="hud-label">Skor</span><span class="hud-val" id="score">0</span></div>
+      <div class="hud-cell"><span class="hud-label">Beruntun</span><span class="hud-val" id="streak">×0</span></div>
+    </div>
+  </section>
+
+  <main>
+    <section class="card" id="start">
+      <h2>Pilih jalur kelompokmu</h2>
+      <p class="lead">Setiap kelompok mendaki gunung yang berbeda dan mendapat 10 soal gaya yang berbeda. Jawaban benar membawa pendaki naik satu pos. Jawaban salah mengurangi stamina.</p>
+      <div class="groups" id="groups" role="radiogroup" aria-label="Pilih kelompok"></div>
+      <div class="opts-row">
+        <div class="field"><label for="team">Nama tim (boleh dikosongkan)</label><input type="text" id="team" maxlength="24" autocomplete="off" placeholder="Contoh: Elang Rimba"></div>
+        <p class="lead" style="margin:0">Setiap soal punya penghitung waktu. Makin cepat kelompok menjawab dengan benar, makin besar bonus poinnya. Waktu habis berarti jawaban salah.</p>
+      </div>
+      <div class="row"><button class="btn flag" id="go" type="button" disabled>Mulai mendaki</button><span id="goNote" style="color:var(--muted);font-weight:700;font-size:.9rem">Pilih satu kelompok dulu.</span></div>
+    </section>
+
+    <section class="card" id="play" hidden>
+      <div class="meta"><span class="qnum" id="qnum"></span><span class="topic" id="topic"></span><span class="time" id="time"></span></div>
+      <div class="bar" id="bar"><i id="barFill"></i></div>
+      <p class="qtext" id="qtext"></p>
+      <div class="scene" id="scene" hidden></div>
+      <div id="answers" class="answers"></div>
+      <div class="tools"><button class="btn ghost" id="hintBtn" type="button">Kompas (2)</button></div>
+      <p class="hint-text" id="hintText" hidden></p>
+      <div class="fb" id="fb" role="status" aria-live="polite" hidden></div>
+    </section>
+
+    <section class="card" id="end" hidden></section>
+  </main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var LIVES = 4, HINTS = 2;
+
+  /* ---------- question builders ---------- */
+  function mcq(topic, q, opts, ans, exp, hint) { return { type: "mcq", topic: topic, q: q, opts: opts, ans: ans, exp: exp, hint: hint }; }
+  function tf(topic, q, ans, exp, hint) { return { type: "tf", topic: topic, q: q, opts: ["Benar", "Salah"], ans: ans, exp: exp, hint: hint }; }
+  function vis(topic, q, scene, opts, ans, exp, hint) { var o = mcq(topic, q, opts, ans, exp, hint); o.scene = scene; return o; }
+  function sl(q, right, start, exp, hint) { return { type: "slider", topic: "Gaya seimbang", q: q, right: right, ans: right, min: 0, max: 60, step: 5, start: start, exp: exp, hint: hint }; }
+
+  var SAME_DIR = "Gaya yang searah dijumlahkan, dan resultannya searah dengan kedua gaya.";
+  var OPP_DIR = "Gaya berlawanan arah dikurangkan, dan resultannya searah dengan gaya yang lebih besar.";
+
+  /* ---------- 6 groups, 6 different question sets ---------- */
+  var GROUPS = [
+    { id: 1, name: "Puncak Jaya", place: "Papua Tengah", alt: "4.884", qs: [
+      mcq("Satuan gaya", "Gaya tarik pada tali pendakian dinyatakan dalam satuan ...", ["kilogram", "newton", "meter", "sekon"], 1,
+        "Satuan gaya dalam SI adalah newton (N). Kilogram adalah satuan massa, meter satuan panjang, dan sekon satuan waktu.", "Satuan ini dinamai dari ilmuwan Isaac Newton."),
+      mcq("Jenis gaya", "Jarum kompas selalu menunjuk arah utara-selatan karena dipengaruhi gaya ...", ["magnet", "gesek", "pegas", "otot"], 0,
+        "Jarum kompas adalah magnet kecil yang dipengaruhi medan magnet Bumi, sehingga yang bekerja adalah gaya magnet.", "Jarum kompas terbuat dari bahan yang bersifat magnet."),
+      tf("Pengaruh gaya", "Gaya otot kaki pendaki dapat membuat pendaki yang diam mulai berjalan.", 0,
+        "Gaya dapat mengubah keadaan gerak benda, termasuk membuat benda yang diam mulai bergerak.", "Gaya bisa membuat benda yang diam menjadi bergerak."),
+      mcq("Massa dan berat", "Seorang pendaki dibawa ke Bulan. Dibandingkan di Bumi, massa dan beratnya menjadi ...",
+        ["massa tetap, berat berkurang", "massa berkurang, berat tetap", "massa dan berat tetap", "massa dan berat bertambah"], 0,
+        "Massa tidak bergantung pada tempat sehingga tetap. Gravitasi Bulan lebih kecil daripada Bumi, sehingga berat pendaki berkurang.", "Satu besaran bergantung pada gravitasi, satunya tidak."),
+      mcq("Menghitung berat", "Tas carrier bermassa 12 kg (g = 10 m/s²). Berapa berat tas itu?", ["12 N", "22 N", "120 N", "1.200 N"], 2,
+        "w = m × g = 12 kg × 10 m/s² = 120 N.", "Gunakan rumus w = m × g."),
+      vis("Resultan gaya", "Dua pendaki mendorong peti perbekalan ke arah yang sama dengan gaya 45 N dan 35 N. Berapa resultan gayanya?",
+        [{ dir: "R", n: 45 }, { dir: "R", n: 35 }], ["10 N ke kanan", "80 N ke kanan", "80 N ke kiri", "1.575 N ke kanan"], 1,
+        "45 N + 35 N = 80 N. " + SAME_DIR, "Gaya searah: jumlahkan."),
+      vis("Resultan gaya", "Peti perbekalan ditarik ke kanan dengan 50 N dan ke kiri dengan 30 N. Berapa resultan gaya dan arahnya?",
+        [{ dir: "R", n: 50 }, { dir: "L", n: 30 }], ["20 N ke kanan", "20 N ke kiri", "80 N ke kanan", "0 N, peti diam"], 0,
+        "50 N − 30 N = 20 N. " + OPP_DIR, "Gaya berlawanan arah: kurangkan."),
+      mcq("Gaya gesek", "Sol sepatu gunung dibuat dengan alur yang dalam agar ...",
+        ["gaya gesek dengan tanah lebih besar", "gaya gesek dengan tanah lebih kecil", "sepatu menjadi lebih ringan", "gravitasi berkurang"], 0,
+        "Alur memperbesar gaya gesek antara sepatu dan tanah, sehingga pendaki tidak mudah tergelincir.", "Pikirkan sepatu yang licin di jalur curam."),
+      mcq("Hukum I Newton", "Pendaki yang sedang berjalan tersandung batu, lalu tubuhnya terdorong ke depan. Peristiwa ini sesuai dengan ...",
+        ["Hukum I Newton", "Hukum II Newton", "Hukum III Newton", "Hukum Archimedes"], 0,
+        "Kaki berhenti tiba-tiba, tetapi tubuh cenderung mempertahankan geraknya ke depan (kelembaman). Itu Hukum I Newton.", "Benda cenderung mempertahankan keadaan geraknya."),
+      sl("Peti ditarik ke kanan dengan gaya 25 N oleh pendaki di atas. Geser gaya tarik ke kiri sampai peti tidak bergerak.", 25, 45,
+        "Peti diam saat resultan gaya nol, yaitu kedua gaya sama besar dan berlawanan arah. Jadi gaya ke kiri harus 25 N.", "Peti diam kalau resultan gayanya 0 N.")
+    ] },
+    { id: 2, name: "Gunung Kerinci", place: "Jambi dan Sumatera Barat", alt: "3.805", qs: [
+      mcq("Pengertian gaya", "Gaya memiliki ...", ["besar saja", "arah saja", "besar dan arah", "massa dan volume"], 2,
+        "Gaya digambarkan dengan panah: panjang panah menunjukkan besar gaya, dan arah panah menunjukkan arah gaya.", "Lihat panah gaya. Apa saja yang ditunjukkan panah?"),
+      mcq("Jenis gaya", "Pendaki menarik tubuhnya ke atas dengan berpegangan pada tali. Gaya tarikan itu adalah gaya ...",
+        ["otot", "magnet", "listrik statis", "gravitasi"], 0,
+        "Gaya otot dihasilkan oleh otot makhluk hidup, misalnya untuk menarik, mendorong, dan mengangkat.", "Gaya ini berasal dari tubuh pendaki sendiri."),
+      tf("Gaya gravitasi", "Gaya gravitasi Bumi menarik benda ke atas, menjauhi Bumi.", 1,
+        "Gaya gravitasi Bumi menarik benda ke bawah, menuju pusat Bumi.", "Kenapa buah yang jatuh selalu mengarah ke tanah?"),
+      mcq("Massa dan berat", "Satuan massa dan satuan berat dalam SI berturut-turut adalah ...",
+        ["kilogram dan newton", "newton dan kilogram", "kilogram dan kilogram", "newton dan newton"], 0,
+        "Massa memakai satuan kilogram (kg). Berat adalah gaya, sehingga satuannya newton (N).", "Berat adalah sebuah gaya."),
+      mcq("Menghitung berat", "Seorang pendaki bermassa 55 kg (g = 10 m/s²). Berapa berat pendaki itu?", ["55 N", "65 N", "550 N", "5.500 N"], 2,
+        "w = m × g = 55 kg × 10 m/s² = 550 N.", "Gunakan rumus w = m × g."),
+      vis("Resultan gaya", "Dua pendaki menarik tenda ke kanan dengan gaya 20 N dan 40 N. Berapa resultan gayanya?",
+        [{ dir: "R", n: 20 }, { dir: "R", n: 40 }], ["20 N ke kanan", "60 N ke kanan", "60 N ke kiri", "800 N ke kanan"], 1,
+        "20 N + 40 N = 60 N. " + SAME_DIR, "Gaya searah: jumlahkan."),
+      vis("Resultan gaya", "Tarik tambang di perkemahan: tim kiri menarik 55 N dan tim kanan menarik 30 N. Berapa resultan gaya dan arahnya?",
+        [{ dir: "L", n: 55 }, { dir: "R", n: 30 }], ["25 N ke kiri", "25 N ke kanan", "85 N ke kiri", "0 N, tali diam"], 0,
+        "55 N − 30 N = 25 N. " + OPP_DIR, "Gaya berlawanan arah: kurangkan."),
+      mcq("Gaya gesek", "Pendaki lebih mudah tergelincir di jalur berlumpur karena ...",
+        ["gaya gesek menjadi lebih kecil", "gaya gesek menjadi lebih besar", "massa pendaki berkurang", "gaya gravitasi hilang"], 0,
+        "Permukaan berlumpur licin sehingga gaya gesek antara sepatu dan tanah menjadi kecil.", "Permukaan licin punya gesekan yang kecil."),
+      mcq("Hukum III Newton", "Saat melangkah, kaki mendorong tanah ke belakang dan tanah mendorong kaki ke depan. Peristiwa ini sesuai dengan ...",
+        ["Hukum I Newton", "Hukum II Newton", "Hukum III Newton", "Hukum Pascal"], 2,
+        "Gaya aksi (kaki mendorong tanah) dan gaya reaksi (tanah mendorong kaki) sama besar dan berlawanan arah. Itu Hukum III Newton.", "Ada sepasang gaya: aksi dan reaksi."),
+      sl("Peti ditarik ke kanan dengan gaya 45 N. Geser gaya tarik ke kiri sampai peti tidak bergerak.", 45, 20,
+        "Peti diam saat resultan gaya nol. Kedua gaya harus sama besar, jadi gaya ke kiri harus 45 N.", "Peti diam kalau resultan gayanya 0 N.")
+    ] },
+    { id: 3, name: "Gunung Rinjani", place: "Lombok, Nusa Tenggara Barat", alt: "3.726", qs: [
+      mcq("Pengertian gaya", "Gaya adalah ...", ["tarikan atau dorongan", "energi panas", "jarak yang ditempuh", "benda yang bergerak"], 0,
+        "Gaya adalah tarikan atau dorongan yang bekerja pada suatu benda.", "Ingat contoh menarik pintu dan mendorong meja."),
+      mcq("Gaya pegas", "Tali elastis pada tas ditarik lalu dilepas dan kembali ke bentuk semula. Gaya yang bekerja pada tali itu adalah gaya ...",
+        ["pegas", "gesek", "magnet", "gravitasi"], 0,
+        "Benda elastis yang diregangkan menghasilkan gaya pegas yang mengembalikannya ke bentuk semula.", "Pikirkan karet gelang atau per."),
+      tf("Massa dan berat", "Berat suatu benda di Bumi dan di Bulan sama besar.", 1,
+        "Berat bergantung pada gravitasi. Gravitasi Bulan lebih kecil, sehingga berat benda di Bulan lebih kecil daripada di Bumi.", "Astronot bisa melompat tinggi di Bulan."),
+      mcq("Alat ukur", "Alat yang dipakai untuk mengukur massa tas carrier adalah ...", ["neraca", "dinamometer", "termometer", "barometer"], 0,
+        "Massa diukur dengan neraca atau timbangan. Dinamometer dipakai untuk mengukur gaya.", "Alat ini dipakai di toko untuk menimbang barang."),
+      mcq("Menghitung massa", "Sebuah tenda memiliki berat 80 N (g = 10 m/s²). Berapa massa tenda itu?", ["0,8 kg", "8 kg", "70 kg", "800 kg"], 1,
+        "m = w ÷ g = 80 N ÷ 10 m/s² = 8 kg.", "Gunakan m = w ÷ g."),
+      vis("Resultan gaya", "Dua pendaki mendorong peti ke kanan dengan gaya 15 N dan 40 N. Berapa resultan gayanya?",
+        [{ dir: "R", n: 15 }, { dir: "R", n: 40 }], ["25 N ke kanan", "55 N ke kanan", "55 N ke kiri", "600 N ke kanan"], 1,
+        "15 N + 40 N = 55 N. " + SAME_DIR, "Gaya searah: jumlahkan."),
+      vis("Resultan gaya", "Peti ditarik ke kiri dengan 20 N dan ke kanan dengan 50 N. Berapa resultan gaya dan arahnya?",
+        [{ dir: "L", n: 20 }, { dir: "R", n: 50 }], ["30 N ke kanan", "30 N ke kiri", "70 N ke kanan", "0 N, peti diam"], 0,
+        "50 N − 20 N = 30 N. " + OPP_DIR, "Gaya berlawanan arah: kurangkan."),
+      mcq("Gaya gesek", "Pendaki menggosok kedua telapak tangan dan merasa hangat. Panas itu muncul karena ...",
+        ["gaya gesek", "gaya gravitasi", "gaya magnet", "gaya pegas"], 0,
+        "Dua permukaan yang saling bergesekan menimbulkan gaya gesek, dan sebagian energi gerak berubah menjadi panas.", "Coba gosok kedua tanganmu."),
+      mcq("Hukum I Newton", "Benda tetap diam atau tetap bergerak lurus beraturan jika resultan gaya yang bekerja padanya ...",
+        ["sama dengan nol", "lebih besar dari nol", "lebih kecil dari nol", "sama dengan beratnya"], 0,
+        "Menurut Hukum I Newton, jika resultan gaya nol, benda yang diam tetap diam dan benda yang bergerak lurus beraturan tetap bergerak lurus beraturan.", "Gaya-gaya yang bekerja saling meniadakan."),
+      sl("Peti ditarik ke kanan dengan gaya 30 N. Geser gaya tarik ke kiri sampai peti tidak bergerak.", 30, 55,
+        "Peti diam saat resultan gaya nol, yaitu kedua gaya sama besar. Jadi gaya ke kiri harus 30 N.", "Peti diam kalau resultan gayanya 0 N.")
+    ] },
+    { id: 4, name: "Gunung Semeru", place: "Jawa Timur", alt: "3.676", qs: [
+      mcq("Pengaruh gaya", "Pendaki menekan ransel yang lunak sehingga bentuknya berubah. Ini menunjukkan gaya dapat ...",
+        ["mengubah bentuk benda", "mengubah massa benda", "mengubah warna benda", "menghilangkan benda"], 0,
+        "Gaya dapat mengubah bentuk benda, misalnya menekan, menarik, atau memuntir.", "Ransel yang ditekan berubah ..."),
+      mcq("Gaya gravitasi", "Gaya yang menarik pendaki ke bawah saat menuruni lereng adalah gaya ...",
+        ["gravitasi", "magnet", "listrik statis", "pegas"], 0,
+        "Gaya gravitasi Bumi menarik semua benda ke arah pusat Bumi, termasuk pendaki yang menuruni lereng.", "Gaya ini juga membuat benda jatuh."),
+      tf("Gaya gesek", "Gaya gesek selalu merugikan.", 1,
+        "Gaya gesek juga menguntungkan, misalnya membuat kita bisa berjalan tanpa terpeleset dan membuat rem bekerja.", "Bayangkan berjalan di lantai yang sangat licin."),
+      mcq("Massa dan berat", "Berat benda bergantung pada ...",
+        ["massa benda dan percepatan gravitasi", "massa benda saja", "volume benda saja", "warna benda"], 0,
+        "w = m × g, sehingga berat bergantung pada massa benda dan percepatan gravitasi di tempat itu.", "Lihat rumus w = m × g."),
+      mcq("Menghitung berat", "Sepasang sepatu gunung bermassa 1,5 kg (g = 10 m/s²). Berapa beratnya?", ["0,15 N", "1,5 N", "15 N", "150 N"], 2,
+        "w = m × g = 1,5 kg × 10 m/s² = 15 N.", "Gunakan rumus w = m × g."),
+      vis("Resultan gaya", "Dua pendaki mendorong peti ke kanan dengan gaya 35 N dan 25 N. Berapa resultan gayanya?",
+        [{ dir: "R", n: 35 }, { dir: "R", n: 25 }], ["10 N ke kanan", "60 N ke kanan", "60 N ke kiri", "875 N ke kanan"], 1,
+        "35 N + 25 N = 60 N. " + SAME_DIR, "Gaya searah: jumlahkan."),
+      vis("Resultan gaya", "Peti ditarik ke kiri dengan 50 N dan ke kanan dengan 15 N. Berapa resultan gaya dan arahnya?",
+        [{ dir: "L", n: 50 }, { dir: "R", n: 15 }], ["35 N ke kiri", "35 N ke kanan", "65 N ke kiri", "0 N, peti diam"], 0,
+        "50 N − 15 N = 35 N. " + OPP_DIR, "Gaya berlawanan arah: kurangkan."),
+      mcq("Gaya gesek", "Rem pada kendaraan pengangkut pendaki bekerja dengan memanfaatkan ...",
+        ["gaya gesek", "gaya magnet", "gaya pegas", "gaya listrik statis"], 0,
+        "Kampas rem bergesekan dengan roda sehingga gaya gesek memperlambat dan menghentikan kendaraan.", "Rem bekerja dengan bergesekan."),
+      mcq("Hukum III Newton", "Perahu karet bergerak maju ketika dayung mendorong air ke belakang. Peristiwa ini sesuai dengan ...",
+        ["Hukum I Newton", "Hukum II Newton", "Hukum III Newton", "Hukum Hooke"], 2,
+        "Dayung mendorong air ke belakang (aksi), air mendorong perahu ke depan (reaksi). Itu Hukum III Newton.", "Ada gaya aksi dan reaksi."),
+      sl("Peti ditarik ke kanan dengan gaya 40 N. Geser gaya tarik ke kiri sampai peti tidak bergerak.", 40, 15,
+        "Peti diam saat resultan gaya nol. Kedua gaya harus sama besar, jadi gaya ke kiri harus 40 N.", "Peti diam kalau resultan gayanya 0 N.")
+    ] },
+    { id: 5, name: "Gunung Slamet", place: "Jawa Tengah", alt: "3.428", qs: [
+      mcq("Alat ukur gaya", "Alat yang dipakai untuk mengukur besar gaya adalah ...", ["dinamometer", "termometer", "stopwatch", "jangka sorong"], 0,
+        "Dinamometer (neraca pegas) mengukur gaya dalam newton dari pertambahan panjang pegasnya.", "Namanya berhubungan dengan kata dinamis."),
+      mcq("Jenis gaya", "Gaya berikut yang tetap bekerja walau benda tidak bersentuhan adalah ...",
+        ["gaya gravitasi", "gaya gesek", "gaya otot", "gaya pegas"], 0,
+        "Gaya gravitasi, gaya magnet, dan gaya listrik dapat bekerja tanpa sentuhan. Gaya gesek, otot, dan pegas memerlukan sentuhan.", "Bulan ditarik Bumi tanpa bersentuhan."),
+      tf("Gaya seimbang", "Dua gaya yang sama besar dan berlawanan arah menghasilkan resultan nol.", 0,
+        "Kedua gaya saling meniadakan, sehingga resultannya nol dan benda tidak mengalami perubahan gerak.", "Bayangkan tarik tambang dengan dua tim yang sama kuat."),
+      mcq("Massa dan berat", "Besaran yang nilainya tetap di mana pun benda berada adalah ...",
+        ["massa", "berat", "gaya gravitasi", "tekanan"], 0,
+        "Massa tidak berubah oleh tempat. Berat berubah mengikuti gravitasi di tempat itu.", "Besaran ini satuannya kilogram."),
+      mcq("Menghitung berat", "Seorang pendaki bermassa 70 kg (g = 10 m/s²). Berapa beratnya?", ["7 N", "70 N", "700 N", "7.000 N"], 2,
+        "w = m × g = 70 kg × 10 m/s² = 700 N.", "Gunakan rumus w = m × g."),
+      vis("Resultan gaya", "Dua pendaki menarik peti ke kanan dengan gaya 20 N dan 30 N. Berapa resultan gayanya?",
+        [{ dir: "R", n: 20 }, { dir: "R", n: 30 }], ["10 N ke kanan", "50 N ke kanan", "50 N ke kiri", "600 N ke kanan"], 1,
+        "20 N + 30 N = 50 N. " + SAME_DIR, "Gaya searah: jumlahkan."),
+      vis("Resultan gaya", "Dua tim menarik peti dengan gaya 35 N ke kiri dan 35 N ke kanan. Berapa resultan gayanya dan bagaimana keadaan peti?",
+        [{ dir: "L", n: 35 }, { dir: "R", n: 35 }], ["0 N, peti diam", "70 N ke kanan, peti bergerak", "70 N ke kiri, peti bergerak", "35 N ke kiri, peti bergerak"], 0,
+        "35 N − 35 N = 0 N. Gaya sama besar dan berlawanan arah saling meniadakan, sehingga peti tetap diam.", "Kedua gaya sama besar."),
+      mcq("Gaya gesek", "Gaya gesek paling besar terjadi pada permukaan yang ...", ["kasar", "licin", "berminyak", "basah dan berlumut"], 0,
+        "Makin kasar permukaan bidang sentuh, makin besar gaya geseknya.", "Bandingkan jalan beraspal kasar dengan lantai licin."),
+      mcq("Hukum I Newton", "Penumpang di bak truk terdorong ke belakang saat truk tiba-tiba melaju. Peristiwa ini sesuai dengan ...",
+        ["Hukum I Newton", "Hukum II Newton", "Hukum III Newton", "Hukum Hooke"], 0,
+        "Tubuh penumpang cenderung mempertahankan keadaan diamnya saat truk bergerak. Itu kelembaman, yaitu Hukum I Newton.", "Benda cenderung mempertahankan keadaannya."),
+      sl("Peti ditarik ke kanan dengan gaya 20 N. Geser gaya tarik ke kiri sampai peti tidak bergerak.", 20, 40,
+        "Peti diam saat resultan gaya nol, jadi gaya ke kiri harus sama dengan gaya ke kanan, yaitu 20 N.", "Peti diam kalau resultan gayanya 0 N.")
+    ] },
+    { id: 6, name: "Gunung Merbabu", place: "Jawa Tengah", alt: "3.145", qs: [
+      mcq("Pengaruh gaya", "Pendaki menendang bola yang diam sehingga bola bergerak. Ini menunjukkan gaya dapat ...",
+        ["mengubah keadaan gerak benda", "mengubah massa benda", "mengubah warna benda", "menambah volume benda"], 0,
+        "Gaya dapat mengubah gerak benda: dari diam menjadi bergerak, mengubah kecepatan, atau mengubah arah.", "Bola yang diam berubah menjadi ..."),
+      mcq("Gaya listrik statis", "Penggaris plastik yang digosok kain dapat menarik serpihan kertas kecil. Gaya yang bekerja adalah gaya ...",
+        ["listrik statis", "gesek", "pegas", "otot"], 0,
+        "Menggosok penggaris memberinya muatan listrik, sehingga menarik serpihan kertas. Itu gaya listrik statis.", "Muatan listrik timbul setelah penggaris digosok."),
+      tf("Massa dan berat", "Berat dinyatakan dalam satuan kilogram.", 1,
+        "Berat adalah gaya sehingga satuannya newton (N). Kilogram adalah satuan massa.", "Berat adalah gaya, dan gaya punya satuan sendiri."),
+      mcq("Massa dan berat", "Gravitasi di Bulan kira-kira seperenam gravitasi Bumi. Berat astronot di Bulan dibanding di Bumi adalah ...",
+        ["lebih kecil", "lebih besar", "sama", "nol"], 0,
+        "Berat bergantung pada gravitasi. Karena gravitasi Bulan lebih kecil, berat astronot di Bulan lebih kecil.", "Gravitasi Bulan lebih lemah."),
+      mcq("Menghitung berat", "Dirigen berisi air bermassa 8 kg (g = 10 m/s²). Berapa beratnya?", ["8 N", "18 N", "80 N", "800 N"], 2,
+        "w = m × g = 8 kg × 10 m/s² = 80 N.", "Gunakan rumus w = m × g."),
+      vis("Resultan gaya", "Dua pendaki mendorong peti ke kanan dengan gaya 30 N dan 10 N. Berapa resultan gayanya?",
+        [{ dir: "R", n: 30 }, { dir: "R", n: 10 }], ["20 N ke kanan", "40 N ke kanan", "40 N ke kiri", "300 N ke kanan"], 1,
+        "30 N + 10 N = 40 N. " + SAME_DIR, "Gaya searah: jumlahkan."),
+      vis("Resultan gaya", "Peti ditarik ke kiri dengan 25 N dan ke kanan dengan 60 N. Berapa resultan gaya dan arahnya?",
+        [{ dir: "L", n: 25 }, { dir: "R", n: 60 }], ["35 N ke kanan", "35 N ke kiri", "85 N ke kanan", "0 N, peti diam"], 0,
+        "60 N − 25 N = 35 N. " + OPP_DIR, "Gaya berlawanan arah: kurangkan."),
+      mcq("Gaya gesek", "Gaya gesek terjadi pada ...",
+        ["bidang sentuh dua permukaan benda", "bagian dalam benda saja", "ruang hampa", "zat cair saja"], 0,
+        "Gaya gesek muncul di bidang sentuh antara dua permukaan dan melawan gerak benda.", "Gesekan butuh dua permukaan yang bersentuhan."),
+      mcq("Hukum III Newton", "Saat tangan menekan dinding, dinding menekan tangan dengan gaya yang ...",
+        ["sama besar dan berlawanan arah", "lebih besar dan searah", "lebih kecil dan berlawanan arah", "nol"], 0,
+        "Menurut Hukum III Newton, gaya aksi dan gaya reaksi sama besar dan berlawanan arah.", "Ada pasangan gaya aksi dan reaksi."),
+      sl("Peti ditarik ke kanan dengan gaya 15 N. Geser gaya tarik ke kiri sampai peti tidak bergerak.", 15, 35,
+        "Peti diam saat resultan gaya nol. Kedua gaya harus sama besar, jadi gaya ke kiri harus 15 N.", "Peti diam kalau resultan gayanya 0 N.")
+    ] }
+  ];
+
+  /* trail: 11 points, basecamp to summit */
+  var P = [[50, 278], [150, 262], [95, 236], [190, 218], [130, 192], [225, 176], [180, 148], [245, 120], [222, 92], [262, 66], [250, 42]];
+  var TOTAL = 10;
+
+  var $ = function (s) { return document.querySelector(s); };
+  var el = {
+    mount: $("#mount"), climber: $("#climber"), stops: $("#stops"), trees: $("#trees"),
+    mname: $("#mname"), msummit: $("#msummit"),
+    hud: $("#hud"), whoami: $("#whoami"), stam: $("#stam"), pos: $("#pos"), score: $("#score"), streak: $("#streak"),
+    start: $("#start"), play: $("#play"), end: $("#end"), groups: $("#groups"), team: $("#team"), music: $("#music"),
+    go: $("#go"), goNote: $("#goNote"),
+    qnum: $("#qnum"), topic: $("#topic"), time: $("#time"), bar: $("#bar"), fill: $("#barFill"),
+    qtext: $("#qtext"), scene: $("#scene"), answers: $("#answers"),
+    hintBtn: $("#hintBtn"), hintText: $("#hintText"), fb: $("#fb"), sound: $("#sound")
+  };
+
+  var S = { pickedId: 0 };
+  var timer = null, ac = null, soundOn = true;
+  var memBest = {};
+
+  /* ---------- saved best per group (this browser only) ---------- */
+  function loadBest() {
+    var b = {};
+    try { b = JSON.parse(localStorage.getItem("ekspedisi-gaya-best") || "{}") || {}; } catch (e) { b = {}; }
+    for (var k in memBest) { if (!b[k] || memBest[k].c > b[k].c) b[k] = memBest[k]; }
+    return b;
+  }
+  function saveBest(id, c, s) {
+    var b = loadBest(), o = b[id];
+    if (!o || c > o.c || (c === o.c && s > o.s)) {
+      memBest[id] = { c: c, s: s }; b[id] = memBest[id];
+      try { localStorage.setItem("ekspedisi-gaya-best", JSON.stringify(b)); } catch (e) { /* optional */ }
+    }
+  }
+
+  /* ---------- sound effects ---------- */
+  function ctx() {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === "suspended") ac.resume();
+    return ac;
+  }
+  function tone(f, d, type, when) {
+    if (!soundOn) return;
+    try {
+      var c = ctx(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime + (when || 0);
+      o.type = type || "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.07, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d);
+    } catch (e) { /* optional */ }
+  }
+  el.sound.addEventListener("click", function () {
+    soundOn = !soundOn;
+    el.sound.setAttribute("aria-pressed", String(soundOn));
+    el.sound.textContent = soundOn ? "Efek: nyala" : "Efek: mati";
+  });
+
+  /* ---------- background music: bright chiptune loop (C - G - Am - F), made with Web Audio ---------- */
+  var musicOn = true, musicWanted = false;
+  var BPM = 132, STEP = 60 / BPM / 2;
+  var ROOTS = [-12, -17, -15, -19, -12, -17, -19, -17];
+  var MEL = [
+    [16, -1, 12, 16, 19, -1, 16, 12], [14, -1, 11, 14, 19, -1, 14, 11], [12, -1, 9, 12, 16, -1, 12, 9], [9, -1, 12, 9, 17, -1, 12, 9],
+    [19, 16, 12, 16, 19, 19, 16, 12], [14, 11, 14, 19, 14, 11, 7, 11], [17, 12, 9, 12, 17, 12, 9, 12], [14, -1, 11, 14, 19, -1, -1, -1]
+  ];
+  var M = { on: false, step: 0, next: 0, id: 0, bus: null, noise: null };
+  function hz(n) { return 261.63 * Math.pow(2, n / 12); }
+  function mnote(c, f, t, d, type, vol) {
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(M.bus); o.start(t); o.stop(t + d + 0.02);
+  }
+  function mnoise(c, t, d, vol, hp) {
+    if (!M.noise) {
+      var len = Math.floor(c.sampleRate * 0.25), buf = c.createBuffer(1, len, c.sampleRate), data = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      M.noise = buf;
+    }
+    var s = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter();
+    s.buffer = M.noise; f.type = "highpass"; f.frequency.value = hp;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    s.connect(f); f.connect(g); g.connect(M.bus); s.start(t); s.stop(t + d);
+  }
+  function mstep(c, step, t) {
+    var bar = Math.floor(step / 8) % 8, k = step % 8, n = MEL[bar][k];
+    if (n >= 0) mnote(c, hz(n), t, STEP * 1.6, "square", 0.03);
+    if (k % 2 === 0) mnote(c, hz(ROOTS[bar] + 12), t, STEP * 1.8, "triangle", 0.1);
+    if (k === 0 || k === 4) {
+      var o = c.createOscillator(), g = c.createGain();
+      o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.12);
+      g.gain.setValueAtTime(0.16, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15);
+      o.connect(g); g.connect(M.bus); o.start(t); o.stop(t + 0.16);
+    }
+    if (k === 2 || k === 6) mnoise(c, t, 0.09, 0.06, 1500);
+    if (k % 2 === 1) mnoise(c, t, 0.03, 0.03, 7000);
+  }
+  function mschedule() {
+    if (!M.on) return;
+    try {
+      var c = ctx();
+      if (M.next < c.currentTime - 0.1) M.next = c.currentTime + 0.05;
+      while (M.next < c.currentTime + 0.4) { mstep(c, M.step, M.next); M.next += STEP; M.step = (M.step + 1) % 64; }
+      M.id = setTimeout(mschedule, 120);
+    } catch (e) { M.on = false; }
+  }
+  function startMusic() {
+    if (!musicOn || M.on) return;
+    try {
+      var c = ctx();
+      if (!M.bus) { M.bus = c.createGain(); M.bus.gain.value = 0.9; M.bus.connect(c.destination); }
+      M.on = true; M.next = c.currentTime + 0.08;
+      mschedule();
+    } catch (e) { M.on = false; }
+  }
+  function stopMusic() { M.on = false; clearTimeout(M.id); }
+  el.music.addEventListener("click", function () {
+    musicOn = !musicOn;
+    el.music.setAttribute("aria-pressed", String(musicOn));
+    el.music.textContent = musicOn ? "Musik: nyala" : "Musik: mati";
+    if (musicOn) { musicWanted = true; startMusic(); } else stopMusic();
+  });
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) stopMusic();
+    else if (musicOn && musicWanted) startMusic();
+  });
+
+  /* ---------- mountain drawing ---------- */
+  (function buildMountain() {
+    var pts = P.map(function (p) { return p[0] + "," + p[1]; }).join(" ");
+    $("#trailO").setAttribute("points", pts);
+    $("#trail").setAttribute("points", pts);
+    var s = "";
+    for (var i = 1; i < P.length - 1; i++) s += '<circle class="stop" id="stop' + i + '" cx="' + P[i][0] + '" cy="' + P[i][1] + '" r="4.6"/>';
+    el.stops.innerHTML = s;
+    var t = "", xs = [8, 62, 84, 116, 322, 348, 374, 392];
+    xs.forEach(function (x, k) { var h = 18 + (k % 3) * 5; t += '<polygon class="pine" points="' + (x - 7) + ",291 " + x + "," + (291 - h) + " " + (x + 7) + ',291"/>'; });
+    el.trees.innerHTML = t;
+  })();
+
+  function setClimber(idx) {
+    var p = P[idx];
+    el.climber.style.transform = "translate(" + p[0] + "px," + p[1] + "px)";
+    for (var i = 1; i < P.length - 1; i++) {
+      var c = $("#stop" + i);
+      if (c) c.classList.toggle("on", i <= idx);
+    }
+  }
+  setClimber(0);
+
+  /* ---------- force diagram ---------- */
+  function sceneSVG(forces, opts) {
+    opts = opts || {};
+    var W = 400, H = 140, bx = 160, bw = 80, by = 40, bh = 56, sc = 1.6;
+    var R = forces.filter(function (f) { return f.dir === "R" && f.n > 0; });
+    var L = forces.filter(function (f) { return f.dir === "L" && f.n > 0; });
+    var s = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + (opts.label || "Diagram gaya pada sebuah peti") + '">';
+    s += '<rect class="ground-s" x="0" y="' + (by + bh) + '" width="' + W + '" height="10" rx="4"/>';
+    s += '<rect class="box" x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="8"/>';
+    s += '<text class="boxlbl" x="' + (bx + bw / 2) + '" y="' + (by + bh / 2 + 5) + '" text-anchor="middle">Peti</text>';
+    function arrow(dir, n, y) {
+      var len = Math.max(n * sc, 10), x0, x1, head, lx, anchor, cls;
+      if (dir === "R") { x0 = bx + bw; x1 = x0 + len; head = (x1 - 2) + "," + (y - 9) + " " + (x1 + 12) + "," + y + " " + (x1 - 2) + "," + (y + 9); lx = x1 + 18; anchor = "start"; cls = "arr-r"; }
+      else { x0 = bx; x1 = x0 - len; head = (x1 + 2) + "," + (y - 9) + " " + (x1 - 12) + "," + y + " " + (x1 + 2) + "," + (y + 9); lx = x1 - 18; anchor = "end"; cls = "arr-l"; }
+      return '<g class="' + cls + '"><line x1="' + x0 + '" y1="' + y + '" x2="' + x1 + '" y2="' + y + '"/><polygon points="' + head + '"/></g>' +
+        '<text class="lbl" x="' + lx + '" y="' + (y + 5) + '" text-anchor="' + anchor + '">' + n + " N</text>";
+    }
+    function ys(count) { return count === 1 ? [by + bh / 2] : [by + 16, by + bh - 16]; }
+    var yr = ys(R.length), yl = ys(L.length);
+    R.forEach(function (f, i) { s += arrow("R", f.n, yr[i]); });
+    L.forEach(function (f, i) { s += arrow("L", f.n, yl[i]); });
+    if (opts.zero) s += '<text class="zero" x="' + (bx + bw / 2) + '" y="' + (by - 10) + '" text-anchor="middle">Diam</text>';
+    return s + "</svg>";
+  }
+
+  /* ---------- helpers ---------- */
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function timeFor(q) { if (q.type === "slider") return 60; if (q.type === "tf") return 25; if (q.scene || /Menghitung/.test(q.topic)) return 45; return 35; }
+  function show(which) {
+    el.start.hidden = which !== "start";
+    el.play.hidden = which !== "play";
+    el.end.hidden = which !== "end";
+    el.hud.hidden = which === "start";
+  }
+  function drawStamina(hit) {
+    var h = "";
+    for (var i = 0; i < LIVES; i++) h += '<span class="pip' + (i >= S.lives ? " lost" : "") + (hit && i === S.lives ? " hit" : "") + '"></span>';
+    el.stam.innerHTML = h;
+    el.stam.setAttribute("aria-label", "Stamina " + S.lives + " dari " + LIVES);
+  }
+  function updateHUD(hit) {
+    drawStamina(hit);
+    el.pos.textContent = S.correct + "/" + TOTAL;
+    el.score.textContent = S.score;
+    el.streak.textContent = "×" + S.streak;
+  }
+
+  /* ---------- group picker ---------- */
+  function renderGroups() {
+    var best = loadBest(), h = "";
+    GROUPS.forEach(function (g) {
+      var b = best[g.id];
+      h += '<button type="button" class="gcard" role="radio" aria-checked="' + (S.pickedId === g.id) + '" data-id="' + g.id + '">' +
+        '<span class="gn">Kelompok ' + g.id + '</span><span class="gm">' + g.name + '</span>' +
+        '<span class="gi">' + g.place + " · " + g.alt + ' mdpl</span>' +
+        '<span class="gb">' + (b ? "Terbaik: Pos " + b.c + "/" + TOTAL + " · " + b.s + " poin" : "Belum pernah mendaki") + "</span></button>";
+    });
+    el.groups.innerHTML = h;
+  }
+  el.groups.addEventListener("click", function (e) {
+    var b = e.target.closest(".gcard");
+    if (!b) return;
+    S.pickedId = +b.getAttribute("data-id");
+    var g = GROUPS[S.pickedId - 1];
+    renderGroups();
+    el.go.disabled = false;
+    el.goNote.textContent = "Kelompok " + g.id + " akan mendaki " + g.name + ".";
+    el.mname.textContent = g.name;
+    el.msummit.textContent = "Puncak " + g.alt + " mdpl";
+    var sel = el.groups.querySelector('[data-id="' + S.pickedId + '"]');
+    if (sel) sel.focus();
+  });
+
+  /* ---------- game flow ---------- */
+  function startGame() {
+    var g = GROUPS[S.pickedId - 1];
+    if (!g) return;
+    var team = el.team.value.trim();
+    S = { pickedId: g.id, g: g, i: 0, lives: LIVES, score: 0, streak: 0, best: 0, correct: 0, hints: HINTS, miss: [], locked: false, nolimit: false, opts: [], t0: 0, dur: 0 };
+    el.whoami.textContent = "";
+    var b = document.createElement("b"); b.textContent = team ? team : "Kelompok " + g.id;
+    el.whoami.appendChild(b);
+    el.whoami.appendChild(document.createTextNode(" · Kelompok " + g.id + " · " + g.name));
+    el.mname.textContent = g.name; el.msummit.textContent = "Puncak " + g.alt + " mdpl";
+    setClimber(0);
+    show("play");
+    musicWanted = true; startMusic();
+    updateHUD();
+    showQ();
+    el.mount.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+
+  function showQ() {
+    var q = S.g.qs[S.i];
+    S.locked = false; S.hintUsed = false; S.opts = [];
+    el.qnum.textContent = "Soal " + (S.i + 1) + " dari " + TOTAL;
+    el.topic.textContent = q.topic;
+    el.qtext.textContent = q.q;
+    el.fb.hidden = true; el.fb.innerHTML = "";
+    el.hintText.hidden = true; el.hintText.textContent = "";
+    el.hintBtn.hidden = false;
+    el.hintBtn.disabled = S.hints <= 0;
+    el.hintBtn.textContent = "Kompas (" + S.hints + ")";
+    el.bar.hidden = S.nolimit; el.time.hidden = S.nolimit;
+
+    if (q.scene) { el.scene.hidden = false; el.scene.innerHTML = sceneSVG(q.scene); }
+    else if (q.type === "slider") { el.scene.hidden = false; }
+    else { el.scene.hidden = true; el.scene.innerHTML = ""; }
+
+    el.answers.className = "answers";
+    el.answers.innerHTML = "";
+
+    if (q.type === "slider") {
+      var wrap = document.createElement("div");
+      wrap.className = "slider-box";
+      wrap.innerHTML =
+        '<div class="slider-row"><label for="force" class="hud-label" style="white-space:nowrap">Gaya ke kiri</label>' +
+        '<input type="range" id="force" min="' + q.min + '" max="' + q.max + '" step="' + q.step + '" value="' + q.start + '"></div>' +
+        '<div class="readout" id="readout"></div>' +
+        '<button class="btn" id="lock" type="button">Kunci jawaban</button>';
+      el.answers.appendChild(wrap);
+      var inp = wrap.querySelector("#force");
+      var upd = function () { sliderUpdate(q, +inp.value); };
+      inp.addEventListener("input", upd);
+      wrap.querySelector("#lock").addEventListener("click", function () { resolve(+inp.value === q.ans, +inp.value); });
+      upd();
+    } else {
+      var list = q.opts.map(function (t, k) { return { t: t, ok: k === q.ans }; });
+      if (q.type === "mcq") shuffle(list);
+      if (q.type === "tf" || q.opts.every(function (o) { return o.length < 18; })) el.answers.classList.add("two");
+      list.forEach(function (o, k) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "opt";
+        b.innerHTML = '<span class="k">' + "ABCD".charAt(k) + "</span><span></span>";
+        b.lastChild.textContent = o.t;
+        b.addEventListener("click", function () { resolve(o.ok, b); });
+        el.answers.appendChild(b);
+        S.opts.push({ btn: b, ok: o.ok });
+      });
+    }
+    if (!S.nolimit) startTimer(timeFor(q));
+  }
+
+  function sliderUpdate(q, v) {
+    var f = [{ dir: "R", n: q.right }];
+    if (v > 0) f.push({ dir: "L", n: v });
+    var net = q.right - v;
+    el.scene.innerHTML = sceneSVG(f, { zero: net === 0, label: "Peti ditarik ke kanan " + q.right + " N dan ke kiri " + v + " N" });
+    var txt = net === 0 ? "0 N (seimbang)" : Math.abs(net) + " N ke " + (net > 0 ? "kanan" : "kiri");
+    $("#readout").innerHTML = "Resultan gaya: <em>" + txt + "</em>";
+  }
+
+  function startTimer(sec) {
+    clearInterval(timer);
+    S.t0 = performance.now(); S.dur = sec * 1000;
+    el.bar.classList.remove("warn"); el.time.classList.remove("warn"); S.lastTick = 0;
+    el.fill.style.width = "100%";
+    el.time.textContent = sec + " d";
+    timer = setInterval(function () {
+      var left = Math.max(0, S.dur - (performance.now() - S.t0));
+      el.fill.style.width = (left / S.dur * 100) + "%";
+      el.time.textContent = Math.ceil(left / 1000) + " d";
+      el.bar.classList.toggle("warn", left < 6000);
+      el.time.classList.toggle("warn", left < 6000);
+      var sec = Math.ceil(left / 1000);
+      if (sec <= 5 && sec > 0 && sec !== S.lastTick) { S.lastTick = sec; tone(sec === 1 ? 990 : 740, .07, "square"); }
+      if (left <= 0) { clearInterval(timer); resolve(false, null, true); }
+    }, 100);
+  }
+
+  function resolve(ok, picked, timeout) {
+    if (S.locked) return;
+    S.locked = true;
+    clearInterval(timer);
+    el.time.classList.remove("warn");
+    var q = S.g.qs[S.i];
+    var left = S.nolimit ? 0 : Math.max(0, S.dur - (performance.now() - S.t0));
+    var pts = 0;
+
+    S.opts.forEach(function (o) {
+      o.btn.disabled = true;
+      if (o.ok) o.btn.classList.add("right");
+      else if (o.btn === picked) o.btn.classList.add("wrong");
+      else o.btn.classList.add("dim");
+    });
+    var lock = $("#lock"), inp = $("#force");
+    if (lock) { lock.disabled = true; inp.disabled = true; }
+    el.hintBtn.hidden = true;
+
+    if (ok) {
+      S.streak++; S.best = Math.max(S.best, S.streak); S.correct++;
+      var base = S.hintUsed ? 60 : 100;
+      var speed = S.nolimit ? 0 : Math.floor(left / S.dur * 50);
+      var combo = Math.min(S.streak - 1, 4) * 10;
+      pts = base + speed + combo;
+      S.score += pts;
+      setClimber(S.correct);
+      tone(520, .12, "triangle"); tone(780, .18, "triangle", .1);
+    } else {
+      S.lives--; S.streak = 0;
+      if (S.miss.indexOf(q.topic) < 0) S.miss.push(q.topic);
+      el.mount.classList.remove("storm"); void el.mount.getBoundingClientRect(); el.mount.classList.add("storm");
+      tone(190, .3, "sawtooth");
+    }
+    updateHUD(!ok);
+
+    var over = S.lives <= 0 || S.i >= TOTAL - 1;
+    var head = ok ? "Tepat! Naik ke Pos " + S.correct : (timeout ? "Waktu habis" : "Belum tepat");
+    el.fb.className = "fb " + (ok ? "ok" : "no");
+    el.fb.innerHTML =
+      "<h3><span>" + head + "</span>" + (ok ? '<span class="pts">+' + pts + " poin</span>" : "") + "</h3>" +
+      '<p></p><button class="btn ' + (ok ? "" : "flag") + '" id="next" type="button">' + (over ? "Lihat hasil" : "Soal berikutnya") + "</button>";
+    el.fb.querySelector("p").textContent = q.exp;
+    el.fb.hidden = false;
+    var nx = $("#next");
+    nx.addEventListener("click", function () { if (over) finish(); else { S.i++; showQ(); } });
+    nx.focus();
+  }
+
+  function useHint() {
+    if (S.locked || S.hints <= 0 || S.hintUsed) return;
+    S.hints--; S.hintUsed = true;
+    var q = S.g.qs[S.i];
+    el.hintText.textContent = "Kompas menunjuk: " + q.hint;
+    el.hintText.hidden = false;
+    if (q.type === "mcq") {
+      var wrong = shuffle(S.opts.filter(function (o) { return !o.ok; }));
+      wrong[0].btn.disabled = true; wrong[0].btn.classList.add("gone");
+    }
+    el.hintBtn.textContent = "Kompas (" + S.hints + ")";
+    el.hintBtn.disabled = true;
+  }
+
+  function finish() {
+    var c = S.correct, g = S.g;
+    var summit = c === TOTAL;
+    var rank = summit ? "Penakluk Puncak" : c >= 8 ? "Pendaki Ulung" : c >= 5 ? "Pendaki Gigih" : "Pendaki Pemula";
+    var title = summit ? "Sampai di puncak!" : (S.lives <= 0 ? "Stamina habis" : "Pendakian selesai");
+    var msg = summit
+      ? "Kelompok " + g.id + " menaklukkan " + g.name + " (" + g.alt + " mdpl) tanpa melewatkan satu soal pun."
+      : (S.lives <= 0
+        ? "Tim berhenti di Pos " + c + " dari " + TOTAL + ". Istirahat dulu, baca ulang penjelasan soal, lalu coba lagi."
+        : "Tim mencapai Pos " + c + " dari " + TOTAL + ". Puncak " + g.name + " tinggal sedikit lagi.");
+    var review = S.miss.length
+      ? '<div class="review"><h3>Perlu diulang</h3><div class="tags">' + S.miss.map(function (t) { return '<span class="tag">' + t + "</span>"; }).join("") + "</div></div>"
+      : '<div class="review"><h3>Materi yang perlu diulang</h3><div class="tags"><span class="tag good">Tidak ada, semua benar</span></div></div>';
+    saveBest(g.id, c, S.score);
+    el.end.innerHTML =
+      '<span class="rank">' + rank + "</span><h2>" + title + "</h2><p class=\"lead\">" + msg + "</p>" +
+      '<div class="stats"><div class="stat"><b>' + c + "/" + TOTAL + "</b><span>Jawaban benar</span></div>" +
+      '<div class="stat"><b>' + S.score + "</b><span>Skor</span></div>" +
+      '<div class="stat"><b>×' + S.best + "</b><span>Beruntun terbaik</span></div></div>" +
+      review +
+      '<div class="row"><button class="btn flag" id="again" type="button">Daki lagi</button><button class="btn ghost" id="other" type="button">Pilih kelompok lain</button></div>';
+    show("end");
+    $("#again").addEventListener("click", startGame);
+    $("#other").addEventListener("click", function () {
+      setClimber(0);
+      S = { pickedId: 0 };
+      el.go.disabled = true; el.goNote.textContent = "Pilih satu kelompok dulu.";
+      el.mname.textContent = "Pilih jalurmu"; el.msummit.textContent = "Puncak";
+      renderGroups(); show("start");
+    });
+    if (summit) { tone(523, .15, "triangle"); tone(659, .15, "triangle", .15); tone(784, .35, "triangle", .3); }
+  }
+
+  /* ---------- events ---------- */
+  el.go.addEventListener("click", startGame);
+  el.hintBtn.addEventListener("click", useHint);
+  document.addEventListener("keydown", function (e) {
+    if (el.play.hidden || S.locked || !S.opts) return;
+    if (e.target && e.target.tagName === "INPUT") return;
+    var n = "1234".indexOf(e.key);
+    if (n >= 0 && S.opts[n] && !S.opts[n].btn.disabled) S.opts[n].btn.click();
+  });
+
+  renderGroups();
+})();
+</script>
+
+</body></html>
